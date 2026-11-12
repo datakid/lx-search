@@ -73,3 +73,7 @@ tests/search.html        search engine benchmark against the real data
 ## Next steps
 - Commit a generated `data/formulary.json`.
 - Fully modularise `src/original.html` so the patch layer is no longer needed.
+
+## License
+
+MIT. See `LICENSE`.
