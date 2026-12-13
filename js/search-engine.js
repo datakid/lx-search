@@ -263,8 +263,19 @@
   }
 
   function tokenSearch(query, dataset) {
-    if (!query || !dataset || dataset.length === 0) return [];
+    if (!query || !dataset?.length) return [];
     const ix = getIndex(dataset);
+    const cache = ix.recent || (ix.recent = new Map());
+    if (cache.has(query)) return cache.get(query).slice();
+    const hits = rankTerms(query, dataset, ix);
+    if (hits.length <= 150) {
+      if (cache.size >= 32) cache.delete(cache.keys().next().value);
+      cache.set(query, hits.slice());
+    }
+    return hits;
+  }
+
+  function rankTerms(query, dataset, ix) {
     const terms = parseQuery(ix, query);
     if (!terms.length) return [];
     const req = [], optional = [];
@@ -346,7 +357,16 @@
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('load', () => {
       const idle = global.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-      idle(warm);
+      const queue = [() => allDatasetNormalized, () => paidData, () => freeData];
+      function next() {
+        const read = queue.shift();
+        try {
+          const rows = read();
+          if (rows?.length) getIndex(rows);
+        } catch {}
+        if (queue.length) idle(next);
+      }
+      idle(next);
     });
   }
 

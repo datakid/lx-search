@@ -1,4 +1,4 @@
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   const st = window.LxData.state;
   const line = document.getElementById('data-version-line');
@@ -61,4 +61,4 @@
     say('Reverted to built-in data — reloading…', 1200);
     setTimeout(() => location.reload(), 700);
   });
-})();
+});
