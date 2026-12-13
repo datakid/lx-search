@@ -1,6 +1,15 @@
 (async function () {
   const out = document.getElementById('out');
   const log = (s) => { out.textContent += s + '\n'; console.log(s); };
+  const fixtures = ['0.5 mg','5mg','50 mg','5 mcg','5 %','125mg/5ml'].map(concentration=>({name:'Café',concentration}));
+  const checks = [['cafe .50mg',0],['cafe ٠٫٥ مجم',0],['cafe ۰,۵mg',0],['café5MG',1],['cafe 50 milligrams',2],['cafe 5µg',3],['cafe 5 μg',3],['cafe 5%',4],['cafe 125 mg / 5 ml',5],['cafe 55mg',-1],['cafe 125ml',-1],['cafe 5g',-1],['---',-1]];
+  fixtures.push({name:'Café',concentration:'125mg + 5ml'}, {name:'Café',concentration:'50 IU/ml'}, {name:'Acetaminophen',form:'Tablets',concentration:'20 mg'});
+  checks.push(['cafe 125mg per 5 millilitres',5],['cafe ١٢٥ مجم لكل ٥ مل',5],['cafe 125mg⁄5ml',5],['cafe 125mg/50ml',-1],['cafe 5ml/125mg',-1],['cafe 50 i.u./ml',7],['cafe 50 international units per ml',7],['cafe 50iu/5ml',-1],['cafe ５‑ｍｇ',1],['cafe 5\u200bmg',1],['cafe ٥٪',4],['paracetamol tab 20mgs',8],['acetaminophen tablets 20mcg',-1]);
+  for(const [q,index] of checks){
+    const hits=tokenSearch(q,fixtures);
+    if(hits.length!==(index<0?0:1)||hits[0]?.item!==fixtures[index]) throw Error('Token mismatch: '+q);
+  }
+  log(checks.length+' tokenizer checks passed');
   let paid, free;
   if (typeof paidData !== 'undefined') {
     paid = paidData;

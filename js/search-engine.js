@@ -13,13 +13,48 @@
     acetaminophen: 'paracetamol', albuterol: 'salbutamol', vit: 'vitamin', vitamine: 'vitamin', antibiotics: 'antibiotic'
   };
   const ARABIC_FOLD = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ة': 'ه', 'ى': 'ي', 'ؤ': 'و', 'ئ': 'ي' };
-  const RUN_RE = /[\p{L}\p{N}]+/gu;
-  const PART_RE = /\p{N}+(?:[.,]\p{N}+)?|\p{L}+/gu;
-  const DEC_RE = /\d+[.,]\d+/g;
-  const QUERY_RE = /\d+(?:[.,]\d+)?\p{L}*|[\p{L}\p{N}]+/gu;
+  const LEX = /\d+(?:[.,٫]\d+)?|[.,٫]\d+|[\p{L}][\p{L}\p{M}ـ]*|[%٪]/gu;
+  const units = new Map(Object.entries({μg:'mcg', 'µg':'mcg',ug:'mcg',micrograms:'mcg',microgram:'mcg',milligrams:'mg',milligram:'mg',milliliters:'ml',milliliter:'ml',gm:'g',grams:'g',gram:'g',units:'unit','%':'pct','٪':'pct',percent:'pct','مجم':'mg','ملغ':'mg','مل':'ml','ميكروجرام':'mcg'}));
+  for(const [key, variants] of Object.entries({
+    ml:['millilitre','millilitres','mls','مللي','ملليلتر'], mg:['mgs','مغ','مليجرام'],
+    mcg:['mcgs','microgramme','microgrammes','ميكروغرام'], g:['gramme','grammes','gms','جم','جرام'],
+    l:['litre','litres','liter','liters','لتر'], iu:['internationalunit','internationalunits'],
+    unit:['وحده','وحدات'], mmol:['millimole','millimoles'], meq:['milliequivalent','milliequivalents']
+  })) for(const variant of variants) units.set(variant,key);
+  const ratioGap = /^\s*(?:[/⁄∕]|per|لكل)\s*$/u;
+  function lex(text, indexMode=false) {
+    const result=[];
+    let last, strength, strengthIndex;
+    text=text.replace(/\bi\.u\b\.?/g,s=>'iu'.padEnd(s.length)).replace(/\binternational\s+units?\b/g,s=>'iu'.padEnd(s.length));
+    for(const m of text.matchAll(LEX)) {
+      const raw=m[0], start=m.index, end=start+raw.length;
+      const numeric=/[0-9.,٫]/.test(raw[0]);
+      let key=numeric ? raw.replace(/[,٫]/,'.').replace(/^\./,'0.').replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'') : raw.replace(/[\p{M}ـ]/gu,'');
+      if(!key) continue;
+      key=units.get(key)||key;
+      const token={key,start,end,numeric};
+      const paired = last?.numeric && UNIT_WORDS.has(key) && /^[\s\p{Pd}\u200b\u200e\u200f]*$/u.test(text.slice(last.end,start));
+      const term = paired ? {key:last.key+key,start:last.start,end,numeric:true} : token;
+      if(paired && !indexMode) result.pop();
+      if(indexMode && Object.hasOwn(ALIASES,key)) result.push({...token,key:ALIASES[key]});
+      if(strength && UNIT_WORDS.has(key) && ratioGap.test(text.slice(strength.end,term.start))){
+        if(!indexMode) result.length=strengthIndex;
+        result.push({key:strength.key+'/'+term.key,start:strength.start,end,numeric:true});
+        if(indexMode) result.push(term);
+        strength=null;
+      } else {
+        result.push(term);
+        if(paired) { strength=term; strengthIndex=result.length-1; }
+        else if(!numeric && !['per','لكل'].includes(key)) strength=null;
+      }
+      if(indexMode && paired) result.push(token);
+      last=token;
+    }
+    return result;
+  }
   const LETTERS_RE = /^\p{L}+$/u;
   const HAS_DIGIT = /\d/;
-  const HAS_NON_DIGIT = /\D/;
+  const hasNumber = q => HAS_DIGIT.test(fold(String(q)));
 
   const foldCache = new Map();
   function foldChar(ch) {
@@ -31,13 +66,14 @@
     else if (ARABIC_FOLD[ch]) r = ARABIC_FOLD[ch];
     else if (code >= 0xD800 && code <= 0xDFFF) r = ch;
     else {
-      const n = ch.normalize('NFD').charAt(0).toLowerCase();
+      const n = ch.normalize('NFKD').charAt(0).toLowerCase();
       r = n.length === 1 ? n : ch;
     }
     foldCache.set(ch, r);
     return r;
   }
   function fold(str) {
+    if (!/[^\x00-\x7f]/.test(str)) return str.toLowerCase();
     let out = '';
     for (let i = 0; i < str.length; i++) {
       const c = str.charCodeAt(i);
@@ -89,36 +125,32 @@
     return lo;
   }
 
-  function buildIndex(dataset) {
-    const vocab = new Map();
+  function* buildIndex(dataset) {
+    const vocab = new Map(), repeated = new Map();
     const names = new Array(dataset.length);
-    const add = (w, i, f, s) => { let p = vocab.get(w); if (!p) { p = []; vocab.set(w, p); } p.push(i, f, s); };
+    const add = (w, i, f, s, length) => { let p = vocab.get(w); if (!p) { p = []; vocab.set(w, p); } p.push(i, f, s, length); };
     for (let i = 0; i < dataset.length; i++) {
       const item = dataset[i];
       for (let f = 0; f < FIELDS.length; f++) {
         const raw = item[FIELDS[f]];
-        if (raw === null || raw === undefined || raw === '') continue;
-        const text = fold(String(raw));
-        if (f === 0) names[i] = text;
-        RUN_RE.lastIndex = 0;
-        let m;
-        while ((m = RUN_RE.exec(text)) !== null) {
-          const w = m[0];
-          add(w, i, f, m.index);
-          if (HAS_DIGIT.test(w) && HAS_NON_DIGIT.test(w)) {
-            PART_RE.lastIndex = 0;
-            let p;
-            while ((p = PART_RE.exec(w)) !== null) add(p[0], i, f, m.index + p.index);
-          }
+        if (raw === null || raw === undefined || raw === '' || raw === '---') continue;
+        let tokens = f ? repeated.get(raw) : null;
+        if (!tokens) {
+          const text = fold(String(raw));
+          if (!f) names[i] = text;
+          tokens = lex(text,true);
+          if (f && repeated.size < 2048) repeated.set(raw,tokens);
         }
-        DEC_RE.lastIndex = 0;
-        while ((m = DEC_RE.exec(text)) !== null) add(m[0], i, f, m.index);
+        for (const {key,start,end} of tokens) add(key,i,f,start,end-start);
       }
       if (names[i] === undefined) names[i] = '';
+      if ((i & 31) === 31) yield;
     }
     const words = Array.from(vocab.keys()).sort();
     const skeletons = new Map();
+    let count = 0;
     for (const w of words) {
+      if (++count % 256 === 0) yield;
       if (w.length < 4 || !LETTERS_RE.test(w)) continue;
       const k = skeleton(w);
       let list = skeletons.get(k);
@@ -133,25 +165,30 @@
   }
 
   const indexes = new WeakMap();
-  function getIndex(dataset) {
-    let ix = indexes.get(dataset);
-    if (!ix || ix.size !== dataset.length || ix.first !== dataset[0]) {
-      ix = buildIndex(dataset);
-      indexes.set(dataset, ix);
+  const pending = new WeakMap();
+  function getIndex(dataset, deadline = Infinity) {
+    const ix = indexes.get(dataset);
+    if (ix && ix.size === dataset.length && ix.first === dataset[0]) return ix;
+    let task = pending.get(dataset);
+    if (!task || task.size !== dataset.length || task.first !== dataset[0]) {
+      task = { size:dataset.length, first:dataset[0], iterator:buildIndex(dataset) };
+      pending.set(dataset,task);
     }
-    return ix;
+    do {
+      const step = task.iterator.next();
+      if (step.done) {
+        indexes.set(dataset,step.value);
+        pending.delete(dataset);
+        return step.value;
+      }
+    } while (deadline === Infinity || performance.now() < deadline);
+    return null;
   }
 
   function remember(cache, key, value, limit) {
     if (cache.size >= limit) cache.delete(cache.keys().next().value);
     cache.set(key, value);
     return value;
-  }
-
-  function hasDirect(ix, t) {
-    if (ix.vocab.has(t)) return true;
-    const k = lowerBound(ix.words, t);
-    return k < ix.words.length && ix.words[k].startsWith(t);
   }
 
   function resolveToken(ix, t) {
@@ -166,6 +203,7 @@
     const isNum = HAS_DIGIT.test(t.charAt(0));
     const tl = t.length;
     if (ix.vocab.has(t)) put(t, 0, 0, tl);
+    if (isNum || UNIT_WORDS.has(t)) return remember(ix.tokenCache,t,out,400);
     for (let k = lowerBound(words, t); k < words.length; k++) {
       const w = words[k];
       if (!w.startsWith(t)) break;
@@ -225,41 +263,25 @@
         const postings = ix.vocab.get(w);
         if (!postings) continue;
         const base = cand.cost * 2;
-        for (let k = 0; k < postings.length; k += 3) {
+        for (let k = 0; k < postings.length; k += 4) {
           const i = postings[k], f = postings[k + 1], s = postings[k + 2];
           const c = base + FIELD_COST[f] + (s === 0 ? 0 : 0.15);
           const prev = hits.get(i);
-          if (!prev || c < prev.c) hits.set(i, { c, f, s: s + cand.off, l: cand.len });
+          if (!prev || c < prev.c) hits.set(i, { c, f, s: s + cand.off, l: cand.len === w.length ? postings[k+3] : cand.len });
         }
       }
     };
     scan(resolveToken(ix, t));
-    const alias = ALIASES[t];
+    const alias = Object.hasOwn(ALIASES,t) && ALIASES[t];
     if (alias && alias !== t) scan(resolveToken(ix, alias));
     return remember(ix.hitCache, t, hits, 64);
   }
 
-  function parseQuery(ix, query) {
-    const raw = fold(String(query)).match(QUERY_RE) || [];
+  function parseQuery(query) {
+    const raw = lex(fold(String(query))).map(t=>t.key);
     const meaningful = raw.filter(t => !STOP_WORDS.has(t));
     const tokens = meaningful.length ? meaningful : raw;
-    const seen = new Set();
-    const terms = [];
-    const push = (text, optional) => { if (!seen.has(text)) { seen.add(text); terms.push({ text, optional }); } };
-    for (const tok of tokens) {
-      const du = tok.match(/^(\d+(?:[.,]\d+)?)(\p{L}+)$/u);
-      if (du && UNIT_WORDS.has(du[2])) {
-        push(du[1], false);
-        push(du[2], true);
-      } else if (HAS_DIGIT.test(tok) && HAS_NON_DIGIT.test(tok) && !/^\d+[.,]\d+$/.test(tok) && !hasDirect(ix, tok)) {
-        const parts = tok.match(PART_RE) || [tok];
-        for (const p of parts) push(p, UNIT_WORDS.has(p));
-      } else {
-        push(tok, UNIT_WORDS.has(tok));
-      }
-    }
-    if (terms.length && terms.every(t => t.optional)) terms.forEach(t => { t.optional = false; });
-    return terms;
+    return Array.from(new Set(tokens),text=>({text}));
   }
 
   function tokenSearch(query, dataset) {
@@ -276,13 +298,11 @@
   }
 
   function rankTerms(query, dataset, ix) {
-    const terms = parseQuery(ix, query);
-    if (!terms.length) return [];
-    const req = [], optional = [];
-    for (const t of terms) {
-      const hits = collect(ix, t.text);
-      if (t.optional) optional.push(hits); else req.push({ hits, len: t.text.length });
-    }
+    const terms = parseQuery(query);
+    if (!terms.length || terms.length > 32) return [];
+    const req = [];
+    for (const {text} of terms) if (HAS_DIGIT.test(text) && !ix.vocab.has(text)) return [];
+    for (const {text} of terms) req.push({ hits:collect(ix,text), len:text.length });
     req.sort((a, b) => a.hits.size - b.hits.size);
     const required = req.map(r => r.hits);
     const n = required.length;
@@ -295,7 +315,7 @@
       for (let r = 1; r < n; r++) if (!required[r].has(i)) { ok = false; break; }
       if (ok) { candidates.set(i, 0); strictCount++; }
     }
-    if (strictCount === 0 && n >= 2) {
+    if (strictCount === 0 && n >= 3 && !hasNumber(query) && !terms.some(t=>UNIT_WORDS.has(t.text))) {
       const missCost = req.map(r => 2 + Math.min(12, r.len) * 1.6 + 6 * (1 - Math.min(1, r.hits.size / 40)));
       const counts = new Map();
       for (const hits of required) for (const [i] of hits) counts.set(i, (counts.get(i) || 0) + 1);
@@ -326,10 +346,6 @@
         if (h.f === 0) inName++;
         addMatch(h);
       }
-      for (const hits of optional) {
-        const h = hits.get(i);
-        if (h) { total -= 0.3; addMatch(h); }
-      }
       const name = ix.names[i];
       if (name === phrase) total -= 3;
       else if (name.startsWith(phrase)) total -= 1.6;
@@ -356,20 +372,21 @@
 
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('load', () => {
-      const idle = global.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+      const idle = global.requestIdleCallback || (fn => setTimeout(fn, 24));
       const queue = [() => allDatasetNormalized, () => paidData, () => freeData];
-      function next() {
-        const read = queue.shift();
+      function next(slot) {
         try {
-          const rows = read();
-          if (rows?.length) getIndex(rows);
+          const rows = queue[0]();
+          const end = performance.now() + Math.min(5, slot?.timeRemaining() ?? 5);
+          if (rows?.length && !getIndex(rows,end)) return idle(next);
         } catch {}
+        queue.shift();
         if (queue.length) idle(next);
       }
       idle(next);
     });
   }
 
-  global.LxSearch = { version: '2.1', tokenSearch, getIndex, fold, skeleton, warm };
+  global.LxSearch = { version: '4.3', hasNumber, tokenSearch, getIndex, fold, skeleton, warm };
   global.tokenSearch = tokenSearch;
 })(typeof window !== 'undefined' ? window : globalThis);

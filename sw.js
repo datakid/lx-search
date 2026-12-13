@@ -1,5 +1,5 @@
-const CACHE = 'lx-search-v4-1';
-const SHELL = ['index.html','js/search-engine.js','js/data-store.js','js/v3-ui.js','js/studio.js','vendor/fuse.min.mjs','css/polish.css','css/v3.css','css/studio.css','inter.woff2','manifest.json','favicon.svg','icon-spring.jpg','icon-192.png','icon-512.png'];
+const CACHE = 'lx-search-v4.5-spring-stream-r2';
+const SHELL = ['images/google.jpg','images/bing.jpg','images/ddg.jpg','images/brave.jpg','images/startpage.jpg','images/kagi.jpg','images/filaments.jpg','images/flow.jpg','css/dawn.css','index.html','js/search-engine.js','js/data-store.js','js/v3-ui.js','js/studio.js','vendor/fuse.min.mjs','css/polish.css','css/v3.css','css/studio.css','inter.woff2','manifest.json','images/icon-spring.jpg','images/icon.jpg','css/stream.css','js/stream.js'];
 const base = self.registration.scope;
 const urls = new Set(SHELL.map(path => new URL(path, base).href));
 self.addEventListener('install', event => {

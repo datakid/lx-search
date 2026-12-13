@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'">
+    <meta http-equiv="x-dns-prefetch-control" content="off">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Formulary lookup: check coverage, price, prescribing authority, and covered equivalents for any medication.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/jpeg" href="images/icon-spring.jpg">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#100f1c" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#fafaff" media="(prefers-color-scheme: light)">
@@ -12,10 +14,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lx Search">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="images/icon-spring.jpg">
     <title>Lx Search</title>
     <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="images/icon-spring.jpg" as="image" fetchpriority="high">
+    <link rel="preload" href="css/polish.css" as="style">
+    <link rel="preload" href="css/v3.css" as="style">
     <link rel="preload" href="css/studio.css" as="style">
+    <link rel="preload" href="css/dawn.css" as="style">
+    <link rel="modulepreload" href="vendor/fuse.min.mjs">
     <script type="module">import Fuse from './vendor/fuse.min.mjs'; window.Fuse = Fuse</script>
     <script defer src="js/search-engine.js"></script>
     <script defer src="js/data-store.js"></script>
@@ -4707,12 +4714,19 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
     <link rel="stylesheet" href="css/polish.css">
     <link rel="stylesheet" href="css/v3.css">
     <link rel="stylesheet" href="css/studio.css">
+    <link rel="stylesheet" href="css/dawn.css">
+    <link rel="stylesheet" href="css/stream.css">
+    <script defer src="js/stream.js"></script>
 </head>
 
 <body>
+    <div aria-hidden="true" class="valley"><canvas width="300" height="150"></canvas></div>
     <script>try{const mode=localStorage.getItem('theme');if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode}catch{}if(/(?:[?&])(?:q|item|f_\w+|avail)=[^&]+/.test(location.search))document.body.classList.add('browsing')</script>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
+            <filter id="engine-matte" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.4 1.4 1.4 0 -.16"/>
+            </filter>
             <linearGradient id="search-icon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop class="search-icon-gradient-stop-start" offset="0%" />
                 <stop class="search-icon-gradient-stop-end" offset="100%" />
@@ -4743,8 +4757,7 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
     </div>
 
     <div class="search-hub-container" role="main">
-        <h1 class="title"><svg aria-hidden="true" class="brand-mark" viewBox="0 0 64 80" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="ribbon" x2=".9" y2=".6"><stop stop-color="#ad8bff"/><stop offset="1" stop-color="#5d38ec"/></linearGradient></defs><path stroke="#4820b1" d="M54 19 10 35M54 44 10 60"/><path stroke="url(#ribbon)" d="M10 7h12l32 12M10 35l44 9M10 60l41 7q6 2-1 5l-10 2"/></svg>Lx Search</h1>
-        <p class="subtitle">Explore <span id="formulary-size">1,261</span> medications in the formulary</p>
+        <h1 class="title"><canvas class="brand-mark" width="150" height="150" aria-hidden="true"></canvas>Lx Search</h1>
 
         <button id="toggle-side-panel-btn" class="side-panel-toggle" aria-label="Toggle history and pinned items panel"
             title="History & Pinned (Ctrl/⌘+\)" aria-expanded="false">
@@ -4957,7 +4970,13 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
                 <div class="active-chips" id="active-chips"></div>
             </div>
         </div>
-        <div class="examples"><span>Try</span><button>free</button><button>paid</button><button>under 50</button><button>class:cardio</button><button>auth:gp</button></div>
+        <div class="examples" aria-label="Example searches">
+<button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M2 8h20v4H2zM12 8v13M12 8C1 8 5-2 10 4l2 4c11 0 7-10 2-4z"/></svg>free</button>
+<button><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/></svg>paid</button>
+<button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-10zM8 8h.2"/></svg>under 50</button>
+<button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5Q16 1 12 7Q8 1 4 5Q-1 11 12 21Q25 11 20 5M3 12h5l2-3 3 6 2-3h6"/></svg>class:cardio</button>
+<button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v5a5 5 0 0 0 10 0V3M4 3h2m6 0h2M9 13v2a5 5 0 0 0 10 0v-2m0 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4"/></svg>auth:gp</button>
+</div>
         <div class="results-section" id="results-section">
             <div class="results-toolbar">
                 <div id="result-count" class="result-count" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -5042,7 +5061,7 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
 
     <div class="app-disclaimer">
         <div>
-            <span class="app-disclaimer-text">Experimental formulary. Data may be incomplete or outdated.</span><span class="app-version-tag">v4</span>
+            <span class="app-disclaimer-text">Experimental formulary. Data may be incomplete or outdated.</span><span class="app-version-tag">v4.5</span>
             <div class="data-version-line" id="data-version-line">Built-in data v2.0 · 2026-07-31</div>
         </div>
         <button type="button" class="legend-trigger-btn" id="legend-trigger-btn" aria-label="Prescribing authority legend" aria-haspopup="dialog" aria-expanded="false" title="What do Gp / Sp / Con / MS mean?">
@@ -19559,7 +19578,7 @@ const freeData = [
             { re: /\bform:(\S+)/i, apply: (m, f) => { f.formText = m[1].trim().toLowerCase(); } }
         ];
         function parseQueryPrefixes(rawQuery) {
-            let remaining = String(rawQuery || '');
+            let remaining = normalizeArabicDigits(String(rawQuery || '').normalize('NFKC')).replace(/[۰-۹]/g, c=>String(c.charCodeAt(0)-1776)).replace(/(\d)[,٫](?=\d)/g,'$1.').replace(/\b(class|auth|form)\s*:\s*/gi,'$1:');
             const filters = {};
             for (const pattern of QUERY_PREFIX_PATTERNS) {
                 const m = remaining.match(pattern.re);
@@ -20242,12 +20261,13 @@ const freeData = [
 
             const currentDataset = getDatasetForAvailability(currentFilterType);
             const currentFuse = getFuseForAvailability(currentFilterType);
+            const allowFuzzy = query.length <= 96 && !LxSearch.hasNumber(query) && /\p{L}/u.test(query);
 
             let fuseSearchResults;
             if (query) {
                 fuseSearchResults = tokenSearch(query, currentDataset);
-                if (fuseSearchResults.length === 0) fuseSearchResults = currentFuse.search(query);
-                if (fuseSearchResults.length === 0) {
+                if (allowFuzzy && fuseSearchResults.length === 0) fuseSearchResults = currentFuse.search(query);
+                if (allowFuzzy && fuseSearchResults.length === 0) {
                     const synonymAlt = expandQueryWithSynonyms(query, synonymMap);
                     if (synonymAlt) {
                         fuseSearchResults = tokenSearch(synonymAlt, currentDataset);
@@ -20276,11 +20296,11 @@ const freeData = [
 
             if (query && filteredStrictResults.length === 0 && filtersAreActive) {
                 let unrestrictedResults = tokenSearch(query, allDatasetNormalized);
-                if (unrestrictedResults.length === 0) unrestrictedResults = fuseAll.search(query);
+                if (allowFuzzy && unrestrictedResults.length === 0) unrestrictedResults = fuseAll.search(query);
                 hiddenByFilterCount = unrestrictedResults.length;
             }
 
-            if (query.length >= MIN_QUERY_LENGTH_FOR_SUGGESTIONS &&
+            if (allowFuzzy && query.length >= MIN_QUERY_LENGTH_FOR_SUGGESTIONS &&
                 filteredStrictResults.length === 0 &&
                 hiddenByFilterCount === 0 &&
                 operationType !== 'suggestion_click') {
@@ -20364,10 +20384,11 @@ const freeData = [
                 const label = b === '\u2022' ? 'Other' : b;
                 const a11yLabel = isEmpty ? 'No items' : `Jump to ${label} \u2014 ${count} item${count !== 1 ? 's' : ''}`;
                 const safeLabel = escapeHTML(a11yLabel);
-                return `<button type="button" class="az-rail-btn" data-letter="${b}" ${isEmpty ? 'disabled aria-disabled="true"' : ''} data-tooltip="${safeLabel}" aria-label="${safeLabel}">${b}</button>`;
+                return `<button type="button" class="az-rail-btn" data-letter="${b}" ${isEmpty ? 'disabled aria-disabled="true"' : ''} data-total="${count}" aria-label="${safeLabel}">${b}</button>`;
             }).join('');
 
             railDesktop.innerHTML = buttonsHTML;
+            if (currentSortMode === 'name-desc') railDesktop.replaceChildren(...Array.from(railDesktop.children).reverse());
             railMobile.innerHTML = buttonsHTML;
             railDesktop.classList.toggle('inactive', !nameSorted);
             railMobile.classList.toggle('inactive', !nameSorted);
@@ -20406,6 +20427,7 @@ const freeData = [
             if (!targetResult) return;
             const targetId = targetResult.item._uniqueId;
             const targetIndex = allMatchingResults.indexOf(targetResult);
+            if (stream && targetIndex >= 0) return stream.jump(targetIndex);
             if (targetIndex === -1) return;
             const container = currentDensityMode === 'table' ? resultsTableBody : resultsList;
 
@@ -20484,7 +20506,9 @@ const freeData = [
         if (document.getElementById('az-rail')) document.getElementById('az-rail').addEventListener('keydown', handleRailKeydown);
         if (document.getElementById('az-rail-mobile')) document.getElementById('az-rail-mobile').addEventListener('keydown', handleRailKeydown);
 
+        let stream;
         function renderInitialDOM(query, suggestions = [], hiddenByFilterCount = 0) {
+            stream?.stop();
             document.body.classList.toggle('browsing', Boolean(query || allMatchingResults.length || suggestions.length || currentFilterType !== 'all' || Object.values(activeSecondaryFilters).some(Boolean)));
             if (suggestions.length > 0) {
                 let suggestionHTML = '<div class="did-you-mean-outer"><div class="did-you-mean">Did you mean: <span class="suggestion-list">';
@@ -20552,7 +20576,10 @@ const freeData = [
             resultsTableWrap.style.display = usingTable ? 'block' : 'none';
 
             renderWindowStart = 0;
-            reconcileResultsWindow(Math.min(RESULTS_PER_PAGE, allMatchingResults.length));
+            if (window.createLxStream) {
+                stream ??= createLxStream({resultsList, resultsTableBody, loadMoreBtn, buildResultFragment, updateEngineAwareGlyphs, updatePinButtonsInResults, bucketForName, jumpToLetter});
+                stream.start(allMatchingResults, usingTable, currentSortMode);
+            } else reconcileResultsWindow(Math.min(RESULTS_PER_PAGE, allMatchingResults.length));
         }
 
         function bucketForName(name) {
@@ -21065,22 +21092,41 @@ const freeData = [
         });
 
 
-        const _debouncedSearch = debounce(q => {
-            if (q === searchInput.value) performSearch(q, 'user_input');
-        }, 16);
+        // Let the browser paint the new input before ranking. Only the newest task can commit.
+        let inputFrame, inputTask;
+        function cancelPendingInput() {
+            cancelAnimationFrame(inputFrame);
+            clearTimeout(inputTask);
+            searchCallId++;
+        }
+        function _debouncedSearch(q) {
+            cancelPendingInput();
+            const ticket = searchCallId;
+            inputFrame = requestAnimationFrame(() => {
+                inputTask = setTimeout(() => {
+                    if (ticket === searchCallId && q === searchInput.value) performSearch(q, 'user_input');
+                }, 0);
+            });
+        }
         const _debouncedHistoryCommit = debounce(q => commitToHistoryIfEligible(q), 1600);
 
-        searchInput.addEventListener('input', function () {
+        searchInput.addEventListener('compositionstart', cancelPendingInput);
+        searchInput.addEventListener('compositionend', () => {
+            _debouncedSearch(searchInput.value);
+            _debouncedHistoryCommit(searchInput.value);
+        });
+        searchInput.addEventListener('input', function (event) {
+            if (event.isComposing) return;
             const value = this.value;
             clearBtn.style.display = value.length > 0 ? 'block' : 'none';
             _debouncedSearch(value);
             _debouncedHistoryCommit(value);
         });
         searchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const value = searchInput.value.trim();
-                performSearch(value, 'user_input');
-                commitToHistoryIfEligible(value);
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+                const value = searchInput.value;
+                _debouncedSearch(value);
+                _debouncedHistoryCommit(value);
             }
         });
         searchInput.addEventListener('focus', () => {
@@ -21095,6 +21141,7 @@ const freeData = [
             }
         });
         clearBtn.addEventListener('click', function () {
+            cancelPendingInput();
             searchInput.value = '';
             this.style.display = 'none';
             performSearch('', 'user_input');
@@ -21447,43 +21494,31 @@ const freeData = [
         const SEARCH_ENGINES = {
             google: {
                 label: 'Google',
-                mono: 'G',
-                accent: '#4285f4',
                 web: (q) => `https://www.google.com/search?q=${q}`,
                 images: (q) => `https://www.google.com/search?tbm=isch&q=${q}`
             },
             bing: {
                 label: 'Bing',
-                mono: 'B',
-                accent: '#00897b',
                 web: (q) => `https://www.bing.com/search?q=${q}`,
                 images: (q) => `https://www.bing.com/images/search?q=${q}`
             },
             ddg: {
                 label: 'DuckDuckGo',
-                mono: 'D',
-                accent: '#de5833',
                 web: (q) => `https://duckduckgo.com/?q=${q}`,
                 images: (q) => `https://duckduckgo.com/?q=${q}&iax=images&ia=images`
             },
             brave: {
                 label: 'Brave',
-                mono: 'R',
-                accent: '#fb542b',
                 web: (q) => `https://search.brave.com/search?q=${q}`,
                 images: (q) => `https://search.brave.com/images?q=${q}`
             },
             startpage: {
                 label: 'Startpage',
-                mono: 'S',
-                accent: '#7450fe',
                 web: (q) => `https://www.startpage.com/sp/search?query=${q}`,
                 images: (q) => `https://www.startpage.com/sp/search?query=${q}&cat=images`
             },
             kagi: {
                 label: 'Kagi',
-                mono: 'K',
-                accent: '#ffb703',
                 web: (q) => `https://kagi.com/search?q=${q}`,
                 images: (q) => `https://kagi.com/search?q=${q}`
             }
@@ -21497,19 +21532,15 @@ const freeData = [
                 if (stored && SEARCH_ENGINES[stored]) return stored;
                 if (stored === 'google-images') return 'google';
             } catch (e) {}
-            return 'google';
+            return 'ddg';
         }
 
         let preferredSearchEngine = getStoredSearchEngine();
         let engineSwitchPopover = null;
 
-        function engineMonogramSVG(key, size) {
-            const eng = SEARCH_ENGINES[key];
-            const s = size || 18;
-            return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="16" cy="16" r="15" fill="${eng.accent}" fill-opacity="0.16" stroke="${eng.accent}" stroke-opacity="0.55" stroke-width="1.4"/>
-                <text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="700" font-family="Inter, sans-serif" fill="${eng.accent}">${eng.mono}</text>
-            </svg>`;
+        function engineLogo(key, size) {
+            const icon = ENGINE_ORDER.includes(key) ? key : 'ddg';
+            return `<img class="engine-logo" src="images/${icon}.jpg" alt="" width="${size}" height="${size}" draggable="false">`;
         }
 
         function renderEnginePickerGrid() {
@@ -21519,7 +21550,7 @@ const freeData = [
                 const eng = SEARCH_ENGINES[key];
                 const active = key === preferredSearchEngine;
                 return `<button type="button" class="engine-pick-btn${active ? ' active' : ''}" data-engine="${key}" aria-pressed="${active}" title="${escapeHTML(eng.label)}">
-                    <span class="engine-pick-icon">${engineMonogramSVG(key, 20)}</span>
+                    <span class="engine-pick-icon">${engineLogo(key, 20)}</span>
                     <span class="engine-pick-label">${escapeHTML(eng.label)}</span>
                 </button>`;
             }).join('');
@@ -21538,7 +21569,7 @@ const freeData = [
             const btn = document.getElementById('engine-quick-switch');
             if (!btn) return;
             const eng = SEARCH_ENGINES[preferredSearchEngine];
-            btn.innerHTML = engineMonogramSVG(preferredSearchEngine, 18);
+            btn.innerHTML = engineLogo(preferredSearchEngine, 23);
             btn.title = `Web search engine: ${eng.label} — click to change`;
             btn.setAttribute('aria-label', `Search engine: ${eng.label}. Click to change.`);
         }
@@ -21550,7 +21581,7 @@ const freeData = [
                 btn.dataset.tooltip = label;
                 btn.setAttribute('aria-label', label);
                 const glyph = btn.querySelector('.engine-aware-glyph');
-                if (glyph) glyph.innerHTML = engineMonogramSVG(preferredSearchEngine, 16);
+                if (glyph) glyph.innerHTML = engineLogo(preferredSearchEngine, 16);
             });
         }
 
@@ -21564,7 +21595,7 @@ const freeData = [
                 const eng = SEARCH_ENGINES[key];
                 const active = key === preferredSearchEngine;
                 return `<button type="button" class="engine-switch-option${active ? ' active' : ''}" data-engine="${key}" role="option" aria-selected="${active}">
-                    ${engineMonogramSVG(key, 20)}<span>${escapeHTML(eng.label)}</span>
+                    ${engineLogo(key, 20)}<span>${escapeHTML(eng.label)}</span>
                     ${active ? '<svg class="engine-switch-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>' : ''}
                 </button>`;
             }).join('');
@@ -21844,7 +21875,7 @@ const freeData = [
             if (!container) return;
             const eng = SEARCH_ENGINES[preferredSearchEngine];
             container.innerHTML = `
-                <button class="online-search-provider-btn" data-query="${escapeHTML(query)}" data-provider="web">${engineMonogramSVG(preferredSearchEngine, 18)}<span>Web</span></button>
+                <button class="online-search-provider-btn" data-query="${escapeHTML(query)}" data-provider="web">${engineLogo(preferredSearchEngine, 18)}<span>Web</span></button>
                 <button class="online-search-provider-btn" data-query="${escapeHTML(query)}" data-provider="images"><svg class="online-provider-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg><span>Images</span></button>
                 <button class="online-search-provider-btn" data-query="${escapeHTML(query)}" data-provider="drugs.com"><svg class="online-provider-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 6.5C17.5 4.57 15.93 3 14 3H10C8.07 3 6.5 4.57 6.5 6.5V17.5C6.5 19.43 8.07 21 10 21H14C15.93 21 17.5 19.43 17.5 17.5V6.5ZM8.5 6.5C8.5 5.67 9.17 5 10 5H12V12H8.5V6.5ZM15.5 17.5C15.5 18.33 14.83 19 14 19H10C9.17 19 8.5 18.33 8.5 17.5V14H15.5V17.5ZM15.5 12H12V5H14C14.83 5 15.5 5.67 15.5 6.5V12Z"/></svg><span>Rx</span></button>
                 <button class="online-search-provider-btn" data-query="${escapeHTML(query)}" data-provider="perplexity"><svg class="online-provider-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2ZM12 4.8L10.8 8.4L6.8 9.6L10.8 10.8L12 14.4L13.2 10.8L17.2 9.6L13.2 8.4L12 4.8Z"/></svg><span>P.AI</span></button>
@@ -21853,7 +21884,7 @@ const freeData = [
 
         function searchOnline(term, provider) {
             const encodedTerm = encodeURIComponent(term);
-            const engine = SEARCH_ENGINES[preferredSearchEngine] || SEARCH_ENGINES.google;
+            const engine = SEARCH_ENGINES[preferredSearchEngine] || SEARCH_ENGINES.ddg;
             let url;
             if (provider === 'web') {
                 url = engine.web(encodedTerm);
@@ -22214,9 +22245,9 @@ const freeData = [
             });
         }
 
-        function updatePinButtonsInResults() {
+        function updatePinButtonsInResults(root = resultsSection) {
             const pinnedItems = getPinnedItems();
-            const currentPinBtns = document.querySelectorAll('#results-section .pin-item-btn');
+            const currentPinBtns = root.querySelectorAll('.pin-item-btn');
             currentPinBtns.forEach(btn => {
                 const itemId = btn.dataset.itemId;
                 if (pinnedItems.some(pin => pin.id === itemId)) {
@@ -22459,18 +22490,47 @@ const freeData = [
             if (panelSides.history === 'right' && themeSwitcherEl) {
                 const rect = themeSwitcherEl.getBoundingClientRect();
                 toggleSidePanelBtn.style.top = `${Math.round(rect.bottom + 12)}px`;
+                toggleSidePanelBtn.style.insetInlineEnd = `${Math.round(Math.max(8, window.innerWidth - rect.right))}px`;
             } else {
                 toggleSidePanelBtn.style.top = '';
+                toggleSidePanelBtn.style.insetInlineEnd = '';
             }
         }
 
+        function flipFrom(el, first, priority) {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const last = el.getBoundingClientRect();
+            const dx = Math.round(first.left - last.left);
+            const dy = Math.round(first.top - last.top);
+            if (!dx && !dy) return;
+            const ease = 'transform .44s cubic-bezier(.22,.9,.24,1)';
+            const set = (prop, value) => priority ? el.style.setProperty(prop, value, 'important') : el.style.setProperty(prop, value);
+            set('transition', 'none');
+            set('transform', `translate(${dx}px,${dy}px)`);
+            void el.offsetWidth;
+            set('transition', ease);
+            set('transform', 'translate(0,0)');
+            clearTimeout(el._flipTimer);
+            el._flipTimer = setTimeout(() => {
+                el.style.removeProperty('transition');
+                el.style.removeProperty('transform');
+            }, 470);
+        }
+
         function swapPanelSides() {
+            const btnFirst = toggleSidePanelBtn.getBoundingClientRect();
+            const sideFirst = sidePanel.classList.contains('open') ? sidePanel.getBoundingClientRect() : null;
+            const filterFirst = filterPanel.classList.contains('open') ? filterPanel.getBoundingClientRect() : null;
             panelSides = { history: panelSides.filter, filter: panelSides.history };
             try { localStorage.setItem('panelDockSides', JSON.stringify(panelSides)); } catch (e) {}
             applyPanelSides();
+            flipFrom(toggleSidePanelBtn, btnFirst, true);
+            if (sideFirst) flipFrom(sidePanel, sideFirst, false);
+            if (filterFirst) flipFrom(filterPanel, filterFirst, false);
         }
 
         applyPanelSides();
+        window.addEventListener('resize', positionDockedSideToggle);
         swapSidePanelBtn.addEventListener('click', swapPanelSides);
         swapFilterPanelBtn.addEventListener('click', swapPanelSides);
 
@@ -22794,7 +22854,7 @@ const freeData = [
         document.addEventListener('DOMContentLoaded', () => {
         try {
             initializeApp();
-            document.getElementById('formulary-size').textContent = (paidData.length + freeData.length).toLocaleString('en-US');
+            
         } catch (initError) {
             document.body.innerHTML = `
                 <div style="max-width: 480px; margin: 15vh auto; padding: 2rem; text-align: center; font-family: 'Inter', -apple-system, sans-serif; color: #e6edf3; background: #0d1117; min-height: 100vh;">
