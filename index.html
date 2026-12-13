@@ -4663,7 +4663,7 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
 
         @media (max-width: 768px) {
             .card-overflow-wrap { display: block; }
-            .result-card-actions .search-online-card { display: none; }
+            .result-card-actions > .search-online-card { display: none; }
             .az-rail { display: none; }
             .az-rail-mobile {
                 display: flex;
@@ -4716,6 +4716,7 @@ var e,t;e=this,t=function(){"use strict";function e(e,t){var n=Object.keys(e);if
     <link rel="stylesheet" href="css/studio.css">
     <link rel="stylesheet" href="css/dawn.css">
     <link rel="stylesheet" href="css/stream.css">
+    <link rel="stylesheet" href="css/results.css">
     <script defer src="js/stream.js"></script>
 </head>
 
@@ -20201,9 +20202,12 @@ const freeData = [
                     <div class="result-title">${title || 'Unknown Item'}</div>${actions}
                 </div>
                 <div class="result-details">${detailsHTML}</div>
-                <div class="result-tags-container">${tagsHTML}</div>
-                ${bridgeHTML}
-                ${reportHTML}
+                <details class="card-secondary" ${matchMedia('(min-width: 769px)').matches ? 'open' : ''}>
+                    <summary>${bridgeHTML ? 'Details & related entries' : 'More details'} · Auth: ${escapeHTML(displayItem.authority || '—')}</summary>
+                    <div class="result-tags-container">${tagsHTML}</div>
+                    ${bridgeHTML}
+                    ${reportHTML}
+                </details>
             `;
         }
 
@@ -21402,7 +21406,7 @@ const freeData = [
             const focusedResultItem = activeEl ? activeEl.closest('.result-item') : null;
             const focusedTableRow = activeEl ? activeEl.closest('.table-row') : null;
             const focusedResult = focusedResultItem || focusedTableRow;
-            const nestedInteractiveEl = activeEl ? activeEl.closest('button, a, input, select, textarea') : null;
+            const nestedInteractiveEl = activeEl ? activeEl.closest('button, a, input, select, textarea, summary') : null;
             const blockedByNestedInteractive = nestedInteractiveEl && nestedInteractiveEl !== focusedResult;
 
             if (focusedResult && !blockedByNestedInteractive && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

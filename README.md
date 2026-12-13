@@ -1,5 +1,7 @@
 # Lx Search v4.5 · Spring
 
+Sandbox import from https://github.com/datakid/lx-search at 39a21e4. No deployment. `css/results.css` adapts the table to two-line rows at container widths up to 665px. Cards start with secondary details collapsed on mobile and expanded on desktop. Check `index.html?avail=paid&sort=name-asc&density=table` and change `density` to `cards` to compare. Storage keys and data are unchanged. Before release check expanded rows, long entries, screen readers and offline updates on target devices.
+
 `js/stream.js` and `css/stream.css` add native window scrolling with virtual pages, measured spacers and forward/backward buffering. The desktop rail supports pointer scrubbing and keyboard jumps. At narrow widths or low heights, a sticky letter picker opens a counted grid. For verification open `index.html?avail=free&sort=name-asc` and try a middle letter, scroll back, then switch to table. Browser find and print only see mounted results; use the formulary search for all records.
 
 Sandbox copy of https://github.com/nickburser122/lx-search-svg at c622e205, with local changes.

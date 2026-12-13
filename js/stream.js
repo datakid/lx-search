@@ -202,7 +202,7 @@ window.createLxStream = ({resultsList,resultsTableBody,loadMoreBtn,buildResultFr
     const fragment=document.createDocumentFragment();
     for(let start=0;start<rows.length;start+=size){
       const end=Math.min(rows.length,start+size);
-      const first=spacer((end-start)*(table?60:innerWidth<620?290:222));
+      const first=spacer((end-start)*(table?(innerWidth<720?74:55):innerWidth<769?180:245));
       fragment.append(first);
       pages.push({start,end,first,index:pages.length});
     }
