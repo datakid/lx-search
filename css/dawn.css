@@ -60,4 +60,29 @@ body button:focus-visible{outline:2px solid var(--accent-color);outline-offset:3
 .browsing .results-toolbar{position:sticky;top:0;z-index:6;border-radius:14px;transition:background-color .18s ease,box-shadow .18s ease,backdrop-filter .18s ease}
 .browsing .results-toolbar.stuck{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 1px 0 light-dark(#0000000a,#ffffff0e),0 10px 22px -18px #2a1a5e40}
 @media(prefers-reduced-motion:reduce){.engine-logo{transition:none}}
+#search-input::placeholder{color:light-dark(#706e86,#bbb6ce);opacity:1}
+.examples button{min-height:38px;line-height:1.3;white-space:nowrap}
+body:not(.browsing) .app-disclaimer-text{opacity:1}
+body:not(.browsing) .app-disclaimer button{background:#31245938;border-color:#ffffff57}
+@media(max-width:760px){
+  #filters-trigger-btn,#engine-quick-switch{width:44px;height:44px;flex:none}
+  .app-disclaimer .legend-trigger-btn,.app-disclaimer .data-refresh-btn{width:42px;height:42px;flex:none}
+  .app-disclaimer>div:first-child{max-width:calc(100% - 98px)}
+  .examples button{min-height:40px;padding-inline:13px}
+  body:not(.browsing) .search-hub-container{padding-top:clamp(138px,26svh,310px)}
+  .browsing .search-hub-container{padding-top:max(82px,calc(env(safe-area-inset-top) + 64px))}
+}
+@media(max-width:374px){
+  #search-input:placeholder-shown{padding-inline-end:0;font-size:16px}
+  .examples button{padding-inline:10px}
+}
+@media(max-height:550px){
+  body:not(.browsing) .search-hub-container{padding-top:max(86px,calc(env(safe-area-inset-top) + 62px));padding-bottom:36px}
+  body:not(.browsing) .search-hub-container:has(#toggle-side-panel-btn.dock-right){padding-top:132px}
+}
+@media(orientation:landscape){
+  .app-disclaimer,.search-hub-container{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  .theme-switcher{right:max(32px,env(safe-area-inset-right))}
+  #toggle-side-panel-btn:not(.dock-right){inset-inline-start:max(32px,env(safe-area-inset-left))}
+}
 @media print{.valley{display:none}}

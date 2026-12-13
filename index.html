@@ -6,10 +6,9 @@
     <meta http-equiv="x-dns-prefetch-control" content="off">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Formulary lookup: check coverage, price, prescribing authority, and covered equivalents for any medication.">
-    <link rel="icon" type="image/jpeg" href="images/icon-spring.jpg">
+    <link id="app-icon" rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#100f1c" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#fafaff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f1f2ff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19151,6 +19150,14 @@ const freeData = [
         const systemBtn = document.getElementById('theme-system-btn');
         const htmlEl = document.documentElement;
 
+        const systemDark = matchMedia('(prefers-color-scheme: dark)');
+        function syncBrowserTheme() {
+            const dark = (htmlEl.dataset.theme || (systemDark.matches ? 'dark' : 'light')) === 'dark';
+            document.getElementById('app-icon').href = dark ? 'favicon-dark.svg' : 'favicon.svg';
+            document.querySelector('meta[name="theme-color"]').content = dark ? '#131528' : '#f1f2ff';
+        }
+        systemDark.addEventListener('change', syncBrowserTheme);
+
         function applyTheme(theme) {
             if (theme === 'light') {
                 htmlEl.setAttribute('data-theme', 'light');
@@ -19168,6 +19175,7 @@ const freeData = [
                 lightBtn.classList.remove('active');
                 darkBtn.classList.remove('active');
             }
+            syncBrowserTheme();
             try { localStorage.setItem('theme', theme); } catch (e) {}
         }
 

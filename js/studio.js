@@ -28,8 +28,10 @@
     field.dispatchEvent(new Event('input',{bubbles:true}));
   });
   const small = matchMedia('(max-width:610px)'), placeholder = field.placeholder;
-  const resize = () => field.placeholder = small.matches ? 'Search medications…' : placeholder;
+  const compact = matchMedia('(max-width:374px)');
+  const resize = () => field.placeholder = compact.matches ? 'Search meds…' : small.matches ? 'Search medications…' : placeholder;
   resize();
+  compact.addEventListener('change', resize);
   small.addEventListener('change',resize);
   const toolbar = document.querySelector('.results-toolbar');
   if (toolbar && 'IntersectionObserver' in window) {

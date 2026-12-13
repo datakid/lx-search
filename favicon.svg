@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
-  <style>
-    .b { stroke: #b9aee6; }
-    .f { stroke: #6c58d4; }
-    @media (prefers-color-scheme: dark) {
-      .b { stroke: #5d5390; }
-      .f { stroke: #c2b3ff; }
-    }
-  </style>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">
-    <path class="b" d="M112 44L38 68M112 80L38 104"/>
-    <path class="f" d="M38 22H62L112 44M38 68L112 80M38 104L112 116Q124 124 110 132L88 134"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="r"><stop stop-color="#9274ff"/><stop offset=".55" stop-color="#7450ef"/><stop offset="1" stop-color="#5633c9"/></linearGradient>
+  <g fill="none" stroke-width="10" stroke-linecap="round">
+    <path stroke="#a197eb" d="M51 15 13 26M51 34 13 45M51 53 33 59"/>
+    <path stroke="url(#r)" d="M13 7 51 15M13 26 51 34M13 45 51 53"/>
   </g>
 </svg>
